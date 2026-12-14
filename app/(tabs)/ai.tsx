@@ -3,8 +3,8 @@
 
 import { getColors, rf, rs, rv } from '@/constants/styles'
 import { useColorScheme } from '@/hooks/use-color-scheme'
-import { getAIResponse } from '@/lib/ai-service'
-import { useUser } from '@clerk/expo'
+import { getAIReply } from '@/lib/ai-service'
+import { useAuth, useUser } from '@clerk/expo'
 import { Ionicons } from '@expo/vector-icons'
 import { BlurView } from 'expo-blur'
 
@@ -28,10 +28,13 @@ interface Message {
   text: string
   isUser: boolean
   timestamp: Date
+  // Welcome / error messages are shown but never sent back to the model
+  excludeFromHistory?: boolean
 }
 
 export default function AIScreen() {
   const { user } = useUser()
+  const { getToken } = useAuth()
   const router = useRouter()
   const colorScheme = useColorScheme()
   const isDark = colorScheme === 'dark'
@@ -54,6 +57,7 @@ export default function AIScreen() {
           text: 'Hi! 👋 I\'m your PocketCare AI Assistant. I can help you with task management, goal tracking, health tips, and productivity advice. What can I help you with today?',
           isUser: false,
           timestamp: new Date(),
+          excludeFromHistory: true,
         },
       ])
     }
@@ -74,19 +78,22 @@ export default function AIScreen() {
     setLoading(true)
 
 
-    const conversationHistory = messages.map((msg) => ({
-      role: msg.isUser ? 'user' : 'assistant',
-      content: msg.text,
-    }))
+    const conversationHistory = messages
+      .filter((msg) => !msg.excludeFromHistory)
+      .map((msg) => ({
+        role: msg.isUser ? 'user' : 'assistant',
+        content: msg.text,
+      }))
 
     try {
-      const aiResponse = await getAIResponse(inputText, email, conversationHistory)
+      const aiResult = await getAIReply(userMessage.text, email, conversationHistory, getToken)
 
       const aiMessage: Message = {
         id: (Date.now() + 1).toString(),
-        text: aiResponse,
+        text: aiResult.text,
         isUser: false,
         timestamp: new Date(),
+        excludeFromHistory: !aiResult.ok,
       }
 
       setMessages((prev) => [...prev, aiMessage])
@@ -98,6 +105,7 @@ export default function AIScreen() {
           : "Sorry, I encountered an error. Please try again.",
         isUser: false,
         timestamp: new Date(),
+        excludeFromHistory: true,
       }
       setMessages((prev) => [...prev, errorMessage])
     } finally {

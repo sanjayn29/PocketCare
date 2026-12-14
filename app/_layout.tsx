@@ -1,4 +1,5 @@
 import LockScreen from '@/components/LockScreen'
+import { FirebaseAuthProvider, useFirebaseAuth } from '@/context/FirebaseAuthContext'
 import { ThemeProvider } from '@/context/ThemeContext'
 import { savePushTokenToFirestore } from '@/lib/save-user'
 import { recordVisit } from '@/lib/streak-service'
@@ -39,6 +40,9 @@ function RootLayoutContent() {
   const { user } = useUser()
   const email = user?.emailAddresses?.[0]?.emailAddress
   const firstName = user?.firstName
+  // Firestore writes must wait until the Firebase session exists
+  const { status: firebaseStatus } = useFirebaseAuth()
+  const firebaseReady = firebaseStatus === 'ready'
 
   useEffect(() => {
     configureNotificationHandler().catch((error) => {
@@ -47,14 +51,14 @@ function RootLayoutContent() {
   }, [])
 
   useEffect(() => {
-    if (email) {
+    if (email && firebaseReady) {
       recordVisit(email)
     }
-  }, [email])
+  }, [email, firebaseReady])
 
   useEffect(() => {
     async function registerAndSaveToken() {
-      if (!email) return
+      if (!email || !firebaseReady) return
       try {
         await clearRemovedReminders(email)
         const token = await registerForPushNotificationsAsync()
@@ -69,7 +73,7 @@ function RootLayoutContent() {
     }
 
     registerAndSaveToken()
-  }, [email, firstName])
+  }, [email, firstName, firebaseReady])
 
   return (
     <Stack>
@@ -129,6 +133,7 @@ export default function RootLayout() {
 
   return (
     <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
+      <FirebaseAuthProvider>
       <ThemeProvider>
         <RootLayoutContent />
         <StatusBar style="auto" />
@@ -138,6 +143,7 @@ export default function RootLayout() {
           <LockScreen onUnlock={() => setIsUnlocked(true)} />
         )}
       </ThemeProvider>
+      </FirebaseAuthProvider>
     </ClerkProvider>
   )
 }

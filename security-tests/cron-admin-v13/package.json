@@ -1,0 +1,6 @@
+{
+  "name": "cron-admin-v13",
+  "private": true,
+  "description": "Exact firebase-admin version pinned in .github/workflows/push-notifications.yml",
+  "dependencies": { "firebase-admin": "13.10.0" }
+}

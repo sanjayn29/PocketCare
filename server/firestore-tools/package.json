@@ -1,0 +1,12 @@
+{
+  "name": "pocketcare-firestore-tools",
+  "private": true,
+  "description": "Read-only backup and dry-run-by-default restore for PocketCare Firestore",
+  "scripts": {
+    "backup": "node backup.js",
+    "restore": "node restore.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.6.0"
+  }
+}

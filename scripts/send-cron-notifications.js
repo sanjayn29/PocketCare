@@ -1,4 +1,7 @@
-const admin = require('firebase-admin');
+// Modular Firebase Admin imports: supported by firebase-admin v12, v13 and v14+
+// (the old namespaced API was removed in v14).
+const { initializeApp, cert } = require('firebase-admin/app');
+const { getFirestore } = require('firebase-admin/firestore');
 
 const MODE = process.argv[2];
 const VALID_MODES = new Set(['daily', 'goals', 'tasks', 'placements', 'debts', 'deadlines', 'all']);
@@ -37,11 +40,11 @@ function initializeFirebase() {
   const projectId = process.env.FIREBASE_PROJECT_ID || serviceAccount.project_id;
   if (!projectId) throw new Error('Missing FIREBASE_PROJECT_ID');
 
-  admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount),
+  initializeApp({
+    credential: cert(serviceAccount),
     projectId,
   });
-  return admin.firestore();
+  return getFirestore();
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────

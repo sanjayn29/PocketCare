@@ -18,6 +18,8 @@
     "node_modules",
     ".expo",
     "dist",
-    "build"
+    "build",
+    "server",
+    "security-tests"
   ]
 }

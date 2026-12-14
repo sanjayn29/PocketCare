@@ -1,0 +1,19 @@
+{
+  "name": "pocketcare-security-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs && node --test --test-concurrency=1 \".out/*.test.mjs\"",
+    "emulator-test": "cd .. && firebase emulators:exec --only auth,firestore --project demo-pocketcare \"npm test --prefix security-tests\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "esbuild": "^0.28.2",
+    "firebase": "^12.9.0",
+    "firebase-admin": "^14.6.0",
+    "jose": "^6.3.1",
+    "react": "^19.1.0",
+    "react-test-renderer": "^19.1.0"
+  }
+}

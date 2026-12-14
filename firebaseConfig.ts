@@ -1,5 +1,12 @@
 import { initializeApp, getApps, getApp } from 'firebase/app'
-import { initializeFirestore, getFirestore } from 'firebase/firestore'
+import { getAuth, inMemoryPersistence, initializeAuth, type Auth } from 'firebase/auth'
+import {
+  clearIndexedDbPersistence,
+  getFirestore,
+  initializeFirestore,
+  terminate,
+  type Firestore,
+} from 'firebase/firestore'
 import { getStorage } from 'firebase/storage'
 
 const firebaseConfig = {
@@ -15,15 +22,43 @@ const firebaseConfig = {
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp()
 
 // Use long polling for React Native compatibility
-let db: ReturnType<typeof initializeFirestore>
+const createFirestore = (): Firestore => {
+  try {
+    return initializeFirestore(app, {
+      experimentalForceLongPolling: true,
+    })
+  } catch {
+    return getFirestore(app)
+  }
+}
+
+// `db` is a live binding: importers always see the current instance.
+let db: Firestore = createFirestore()
+
+/**
+ * Discards the Firestore instance and its in-memory document cache, then
+ * starts a fresh one. Called whenever the signed-in user changes or signs out
+ * (lib/firebase-auth.ts), so one user's cached documents can never be served
+ * to the next user on the same device (e.g. while offline).
+ */
+export async function resetFirestore(): Promise<void> {
+  const old = db
+  await terminate(old)
+  await clearIndexedDbPersistence(old).catch(() => {})
+  db = createFirestore()
+}
+
+// Firebase Auth identifies the Clerk user to Firestore security rules.
+// In-memory persistence: no Firebase credentials are stored on the device;
+// on every app start the session is re-derived from the Clerk session
+// (see lib/firebase-auth.ts).
+let auth: Auth
 try {
-  db = initializeFirestore(app, {
-    experimentalForceLongPolling: true,
-  })
+  auth = initializeAuth(app, { persistence: inMemoryPersistence })
 } catch {
-  db = getFirestore(app)
+  auth = getAuth(app)
 }
 
 export const storage = getStorage(app)
-export { db }
+export { auth, db }
 export default app

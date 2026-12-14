@@ -1,7 +1,8 @@
 import { getCardSystem } from '@/constants/card-system'
-import { getColors, rf, rs, rv } from '@/constants/styles'
+import { getColors } from '@/constants/styles'
 import { useColorScheme } from '@/hooks/use-color-scheme'
 import { Debt, getFinanceData } from '@/lib/finance-service'
+import { GameScores, getGameScores } from '@/lib/games-service'
 import { getGoals } from '@/lib/goals-service'
 import { getHealthData } from '@/lib/health-service'
 import { getNotes } from '@/lib/notes-service'
@@ -10,13 +11,12 @@ import { saveUserToFirestore } from '@/lib/save-user'
 import { getScheduleEvents } from '@/lib/schedule-service'
 import { getStreakData } from '@/lib/streak-service'
 import { getTasks } from '@/lib/tasks-service'
-import { getGameScores, GameScores } from '@/lib/games-service'
 import {
-    ALL_WIDGETS,
-    WidgetConfig,
-    WidgetId,
-    getWidgetConfig,
-    saveWidgetConfig,
+  ALL_WIDGETS,
+  WidgetConfig,
+  WidgetId,
+  getWidgetConfig,
+  saveWidgetConfig,
 } from '@/lib/widget-service'
 import { useUser } from '@clerk/expo'
 import { Ionicons } from '@expo/vector-icons'
@@ -25,17 +25,17 @@ import { useRouter } from 'expo-router'
 import LottieView from 'lottie-react-native'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import {
-    Animated,
-    Image,
-    Modal,
-    RefreshControl,
-    ScrollView,
-    StatusBar,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    TouchableWithoutFeedback,
-    View
+  Animated,
+  Image,
+  Modal,
+  RefreshControl,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  TouchableWithoutFeedback,
+  View
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 

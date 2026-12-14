@@ -8,12 +8,14 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AnimatedTabButton } from '@/components/AnimatedTabButton';
+import { useFirebaseAuth } from '@/context/FirebaseAuthContext';
 import FloatingActionButton from '@/components/FloatingActionButton';
 import { getColors } from '@/constants/styles';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
 export default function TabLayout() {
   const { isSignedIn, isLoaded } = useAuth();
+  const { status: firebaseStatus } = useFirebaseAuth();
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
   const colors = getColors(isDark);
@@ -31,8 +33,15 @@ export default function TabLayout() {
     return <Redirect href="/(auth)/sign-in" />;
   }
 
+  // Wait (same blank state as Clerk loading) until Firestore requests carry
+  // the user's identity. On 'error' the tabs still render; they remount and
+  // reload their data once the Firebase session recovers.
+  if (firebaseStatus === 'loading' || firebaseStatus === 'signed-out') {
+    return null;
+  }
+
   return (
-    <View style={{ flex: 1, backgroundColor: isDark ? '#000000' : '#FFFFFF' }}>
+    <View key={firebaseStatus} style={{ flex: 1, backgroundColor: isDark ? '#000000' : '#FFFFFF' }}>
       <Tabs
         screenOptions={{
           headerShown: false,

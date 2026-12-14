@@ -61,7 +61,7 @@ jobs:
           echo "✅ Secrets validated. MODE=${{ steps.mode.outputs.value }}"
 
       - name: Install firebase-admin
-        run: npm install firebase-admin
+        run: npm install --no-save firebase-admin@13.10.0  # pinned, tested release
 
       - name: Send notifications
         run: node scripts/send-cron-notifications.js "${{ steps.mode.outputs.value }}"

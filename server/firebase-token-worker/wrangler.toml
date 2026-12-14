@@ -1,0 +1,29 @@
+name = "pocketcare-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+# Free plan is enough (100k requests/day). Nothing in this file is secret.
+[vars]
+# Your Clerk Frontend API URL (Clerk Dashboard → API keys → "Frontend API URL").
+CLERK_ISSUER = "https://REPLACE-ME.clerk.accounts.dev"
+# Optional: comma-separated list of allowed `azp` origins. Leave empty for native apps.
+CLERK_AUTHORIZED_PARTIES = ""
+# Groq model used by /ai/chat (llama-3.1-8b-instant was retired by Groq).
+GROQ_MODEL = "openai/gpt-oss-20b"
+
+# Per-user AI rate limit: 10 requests / 60 s per Clerk user (per Cloudflare location).
+# Requires wrangler >= 4.36. If `wrangler deploy` rejects this block on your plan,
+# delete it — the Worker then falls back to a per-isolate in-memory limiter.
+[[ratelimits]]
+name = "AI_RATE_LIMITER"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
+# Secrets — set with `npx wrangler secret put <NAME>`, never commit them:
+#   CLERK_SECRET_KEY       Clerk secret key (sk_live_... / sk_test_...)
+#   FIREBASE_CLIENT_EMAIL  "client_email" from the Firebase service-account JSON
+#   FIREBASE_PRIVATE_KEY   "private_key" from the same JSON
+#   GROQ_API_KEY           Groq API key (gsk_...)
+# For `wrangler dev`, put the same names in .dev.vars (git-ignored).
